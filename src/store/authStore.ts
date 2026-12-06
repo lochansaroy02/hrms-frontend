@@ -7,9 +7,15 @@ export type Role = "admin" | "user";
 
 // Admins log in with email (POST /admin/login),
 // employees with their HRMS ID (POST /auth/login).
+// Both endpoints also need a solved captcha (GET /captcha gives the token).
+interface CaptchaAnswer {
+    captchaToken: string;
+    captcha: string;
+}
+
 export type LoginPayload =
-    | { role: "admin"; email: string; password: string }
-    | { role: "user"; hrmsId: string; password: string };
+    | ({ role: "admin"; email: string; password: string } & CaptchaAnswer)
+    | ({ role: "user"; hrmsId: string; password: string } & CaptchaAnswer);
 
 // Matches the tokenPayload returned by either login endpoint
 export interface UserData {
@@ -107,10 +113,14 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
                 ? await axios.post<LoginResponse>(`${api}/admin/login`, {
                     email: payload.email,
                     password: payload.password,
+                    captchaToken: payload.captchaToken,
+                    captcha: payload.captcha,
                 })
                 : await axios.post<LoginResponse>(`${api}/auth/login`, {
                     hrmsId: payload.hrmsId,
                     password: payload.password,
+                    captchaToken: payload.captchaToken,
+                    captcha: payload.captcha,
                 });
 
             const { success, token, tokenPayload } = response.data;

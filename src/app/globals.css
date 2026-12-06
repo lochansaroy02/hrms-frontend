@@ -156,3 +156,16 @@
 
   }
 }
+/* Scrolling notice marquee for the login footer (reference design). */
+@keyframes hrms-marquee {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: hrms-marquee 22s linear infinite;
+}
+.marquee-mask:hover .animate-marquee {
+  animation-play-state: paused;
+}

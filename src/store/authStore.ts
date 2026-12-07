@@ -14,7 +14,7 @@ interface CaptchaAnswer {
 }
 
 export type LoginPayload =
-    | ({ role: "admin"; email: string; password: string } & CaptchaAnswer)
+    | ({ role: "admin"; email: string; password: string; gateToken?: string } & CaptchaAnswer)
     | ({ role: "user"; hrmsId: string; password: string } & CaptchaAnswer);
 
 // Matches the tokenPayload returned by either login endpoint
@@ -51,6 +51,8 @@ interface AuthActions {
 type AuthStore = AuthState & AuthActions;
 
 export const AUTH_TOKEN_KEY = "authToken";
+// Short-lived "admin-gate" token from /admin/code; unlocks the admin login.
+export const ADMIN_GATE_KEY = "hrmsAdminGate";
 export const USER_DATA_KEY = "userData";
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
@@ -115,6 +117,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
                     password: payload.password,
                     captchaToken: payload.captchaToken,
                     captcha: payload.captcha,
+                }, {
+                    headers: payload.gateToken ? { "X-Admin-Gate": payload.gateToken } : undefined,
                 })
                 : await axios.post<LoginResponse>(`${api}/auth/login`, {
                     hrmsId: payload.hrmsId,

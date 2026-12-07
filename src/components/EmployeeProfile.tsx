@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/lib/formatDate";
 import { photoThumbnail } from "@/lib/imagekit";
 import { api } from "@/utils/constatns";
 import axios from "axios";
@@ -204,7 +205,12 @@ const EmployeeProfile = ({ userId }: { userId: string }) => {
 
             {SECTIONS.map((section) => (
                 <Section key={section.title} title={section.title}>
-                    <FieldGrid items={section.fields.map(([label, key]) => [label, employee[key]])} />
+                    <FieldGrid
+                        items={section.fields.map(([label, key]) => [
+                            label,
+                            key === "dob" ? formatDate(employee[key]) : employee[key],
+                        ])}
+                    />
                 </Section>
             ))}
 
@@ -234,7 +240,7 @@ const EmployeeProfile = ({ userId }: { userId: string }) => {
                                     <tr key={member.id} className="text-foreground">
                                         <td className="py-2 pr-6 font-medium">{member.name}</td>
                                         <td className="py-2 pr-6">{member.relation}</td>
-                                        <td className="py-2 pr-6 tabular-nums">{member.dob}</td>
+                                        <td className="py-2 pr-6 tabular-nums">{formatDate(member.dob)}</td>
                                         <td className="py-2 pr-6 text-right tabular-nums">{member.age}</td>
                                         <td className="py-2 pr-6 tabular-nums">{member.aadhaar}</td>
                                         <td className="py-2 pr-6">{member.dependecy}</td>

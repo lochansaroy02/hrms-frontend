@@ -28,7 +28,7 @@ const SECTIONS: { title: string; description?: string; fields: FieldDef[] }[] = 
         title: "Identity",
         fields: [
             { key: "name", label: "Full name", required: true },
-            { key: "employeeId", label: "Employee ID", required: true },
+            // { key: "employeeId", label: "Employee ID", required: true },
             { key: "hrmsId", label: "HRMS ID", required: true },
             { key: "pranNo", label: "PRAN No", required: true },
             { key: "ipasEmployeeId", label: "IPAS Employee ID" },

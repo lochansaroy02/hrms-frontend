@@ -34,7 +34,6 @@ const SECTIONS: { title: string; fields: Field[] }[] = [
     {
         title: "Employment",
         fields: [
-            ["Employee ID", "employeeId"],
             ["HRMS ID", "hrmsId"],
             ["PRAN No", "pranNo"],
             ["IPAS Employee ID", "ipasEmployeeId"],

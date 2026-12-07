@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { ADMIN_GATE_KEY, AUTH_TOKEN_KEY, Role, useAuthStore } from "@/store/authStore";
+import { AUTH_TOKEN_KEY, Role, useAuthStore } from "@/store/authStore";
 import { api } from "@/utils/constatns";
 import axios from "axios";
 import { Asterisk, Eye, EyeOff, Loader2, Mail, Puzzle, RefreshCw, UserRound, Volume2 } from "lucide-react";
@@ -29,12 +29,13 @@ const IconField = ({
 const inputClass =
     "h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-primary/20";
 
-/**
- * Login form for a single role. The home page (/) renders it with role="user"
- * for employees; the gated admin page (/admin/login) renders it with
- * role="admin". There are no role tabs — the page decides the role.
- */
-const LoginForm = ({ role }: { role: Role }) => {
+const ROLE_OPTIONS: { value: Role; label: string }[] = [
+    { value: "admin", label: "Admin" },
+    { value: "user", label: "Employee" },
+];
+
+const LoginForm = () => {
+    const [role, setRole] = useState<Role>("admin");
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -121,13 +122,9 @@ const LoginForm = ({ role }: { role: Role }) => {
         }
 
         const captchaFields = { captchaToken: captcha.token, captcha: captchaAnswer.trim() };
-        const gateToken =
-            role === "admin" && typeof window !== "undefined"
-                ? sessionStorage.getItem(ADMIN_GATE_KEY) ?? undefined
-                : undefined;
         const success = await login(
             role === "admin"
-                ? { role, email: id, password, gateToken, ...captchaFields }
+                ? { role, email: id, password, ...captchaFields }
                 : { role, hrmsId: id, password, ...captchaFields }
         );
 
@@ -159,10 +156,35 @@ const LoginForm = ({ role }: { role: Role }) => {
             }}
         >
             <div className="mb-6 text-center">
-                <h1 className="text-2xl font-bold text-primary">
-                    {role === "admin" ? "Admin Login" : "Login"}
-                </h1>
+                <h1 className="text-2xl font-bold text-primary">Login</h1>
                 <p className="mt-1 text-xs font-semibold text-foreground">Login to your Account</p>
+            </div>
+
+            <div
+                role="tablist"
+                aria-label="Login as"
+                className="mb-6 grid grid-cols-2 rounded-lg bg-muted p-1"
+            >
+                {ROLE_OPTIONS.map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={role === option.value}
+                        onClick={() => {
+                            setRole(option.value);
+                            setIdentifier("");
+                        }}
+                        className={cn(
+                            "rounded-md py-1.5 text-sm font-medium transition-colors",
+                            role === option.value
+                                ? "bg-primary text-primary-foreground shadow-sm"
+                                : "text-muted-foreground hover:text-foreground"
+                        )}
+                    >
+                        {option.label}
+                    </button>
+                ))}
             </div>
 
             <div className="flex flex-col gap-4">

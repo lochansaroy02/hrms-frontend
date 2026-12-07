@@ -134,7 +134,7 @@ export default function LoginPage() {
               <Emblem className="size-14" />
             </div>
 
-            <LoginForm role="user" />
+            <LoginForm />
 
             <HelpLinks />
           </div>
